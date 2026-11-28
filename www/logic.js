@@ -9,6 +9,14 @@ const label = m => MUSCLE_LABEL[m] || (m.charAt(0) + m.slice(1).toLowerCase());
 
 // name | equipment | main muscles | synergists
 const LIB_RAW = `
+Dumbbell Standing Calf Raise|Dumbbell|CALVES|
+Bodyweight Calf Raise|Bodyweight|CALVES|
+Glute Bridge|Bodyweight|GLUTES|HAMSTRINGS
+Dumbbell Hip Thrust|Dumbbell|GLUTES|HAMSTRINGS
+Nordic Hamstring Curl|Bodyweight|HAMSTRINGS|
+Dumbbell Pullover|Dumbbell|LATS|PECS,TRICEPS
+Decline Sit-Up|Bodyweight|ABS|
+Plank|Bodyweight|ABS|
 Pec Deck Chest Fly|Machine|PECS|
 Cable One Arm Overhead Triceps Extension|Cable|TRICEPS|
 Hammer Seated Shoulder Press|Plates|FRONT DELTS|SIDE DELTS,TRICEPS
@@ -28,7 +36,7 @@ Cable Pushdown (with Straight Bar)|Cable|TRICEPS|
 Cable Pushdown (with Rope)|Cable|TRICEPS|
 Barbell Seated Overhead Press|Barbell|FRONT DELTS|SIDE DELTS,TRICEPS
 Dumbbell Hammer Curl|Dumbbell|BICEPS|
-Machine Seated Row (Chest Supported)|Machine|TRAPS|BICEPS,LATS,REAR DELTS
+Machine Seated Row (Chest Supported)|Machine|LATS,TRAPS|BICEPS,REAR DELTS
 Face Pulls|Cable|REAR DELTS|TRAPS
 Seated Dumbbell Incline Curl|Dumbbell|BICEPS|
 Dumbbell Standing Overhead Press|Dumbbell|FRONT DELTS|SIDE DELTS,TRICEPS
@@ -37,7 +45,7 @@ Barbell JM Bench Press|Barbell|TRICEPS|
 Cable Wide-Grip Lat Pulldown|Cable|LATS|BICEPS
 Cable Curl (Straight Bar)|Cable|BICEPS|
 Cable Hammer Curl|Cable|BICEPS|
-Cable Seated Row|Cable|TRAPS|LATS,BICEPS,REAR DELTS
+Cable Seated Row|Cable|LATS,TRAPS|BICEPS,REAR DELTS
 Smith Machine Bulgarian Split Squat|Plates|QUADS|GLUTES
 Machine Chest Press|Machine|PECS|FRONT DELTS,TRICEPS
 Machine Triceps Extension|Machine|TRICEPS|
@@ -57,7 +65,7 @@ Machine Seated Dip|Machine|PECS|FRONT DELTS,TRICEPS
 Dumbbell Seated Press|Dumbbell|FRONT DELTS|SIDE DELTS,TRICEPS
 Cable One Arm Curl|Cable|BICEPS|
 Machine Seated Shoulder Press|Machine|FRONT DELTS|SIDE DELTS,TRICEPS
-T-Bar Row (Chest Supported)|Plates|TRAPS|BICEPS,LATS,REAR DELTS
+T-Bar Row (Chest Supported)|Plates|LATS,TRAPS|BICEPS,REAR DELTS
 Dumbbell Lateral Raise|Dumbbell|SIDE DELTS|
 Cable Triceps Pushdown (V-bar)|Cable|TRICEPS|
 Cable Single Arm Rear Delt Fly|Cable|REAR DELTS|TRAPS
@@ -77,7 +85,7 @@ Dumbbell Lying Triceps Extension|Dumbbell|TRICEPS|
 Barbell Romanian Deadlift|Barbell|HAMSTRINGS,GLUTES|ERECTOR SPINAE
 Barbell Standing Overhead Press|Barbell|FRONT DELTS|SIDE DELTS,TRICEPS
 Barbell Back Squat|Barbell|QUADS|GLUTES
-Dumbbell Incline Row|Dumbbell|TRAPS|BICEPS,LATS,REAR DELTS
+Dumbbell Incline Row|Dumbbell|LATS,TRAPS|BICEPS,REAR DELTS
 Cable Incline Fly|Cable|PECS|
 Machine Standing Calf Raise|Machine|CALVES|
 Barbell Front Squat|Barbell|QUADS|GLUTES
@@ -93,8 +101,8 @@ Machine Hip Abduction|Machine|ABDUCTORS|
 Machine Hip Adduction|Machine|ADDUCTORS|
 Barbell Conventional Deadlift|Barbell|HAMSTRINGS,GLUTES|ERECTOR SPINAE,TRAPS
 Machine Back Extension|Machine|ERECTOR SPINAE|GLUTES
-Barbell Bent-Over Row|Barbell|TRAPS|LATS,BICEPS,REAR DELTS
-Barbell Pendlay Row|Barbell|TRAPS|LATS,BICEPS,REAR DELTS
+Barbell Bent-Over Row|Barbell|LATS,TRAPS|BICEPS,REAR DELTS
+Barbell Pendlay Row|Barbell|LATS,TRAPS|BICEPS,REAR DELTS
 Dumbbell One Arm Row|Dumbbell|LATS|TRAPS,BICEPS
 Machine High Row|Machine|LATS|TRAPS,BICEPS
 Pull-Up (Pronated Grip)|Weighted Bodyweight|LATS|BICEPS,TRAPS
@@ -124,7 +132,7 @@ Dumbbell Wrist Curl|Dumbbell|FOREARMS|
 `;
 
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const ISO = /(Fly|Curl|Extension|Raise|Pushdown|Pec Deck|Face Pull|Calf|Crunch|Shrug|Straight Arm|Pullover|Abduction|Adduction|Rear Delt|Wheel|Leg Raise|Kickback|Skull)/i;
+const ISO = /(Plank|Sit-Up|Fly|Curl|Extension|Raise|Pushdown|Pec Deck|Face Pull|Calf|Crunch|Shrug|Straight Arm|Pullover|Abduction|Adduction|Rear Delt|Wheel|Leg Raise|Kickback|Skull)/i;
 
 function baseLibrary() {
   return LIB_RAW.trim().split('\n').map(l => {
@@ -357,6 +365,46 @@ const ORDER = ['QUADS','HAMSTRINGS','GLUTES','PECS','LATS','TRAPS','FRONT DELTS'
 const WEEKLY = { PECS: 12, LATS: 12, TRAPS: 8, 'FRONT DELTS': 6, 'SIDE DELTS': 12, 'REAR DELTS': 10, BICEPS: 10, TRICEPS: 10, QUADS: 12, HAMSTRINGS: 10, GLUTES: 10, CALVES: 8, ABS: 8 };
 const DAY_MAX = 8, WEEK_MIN = 10, WEEK_MAX = 30;
 const fatigue = x => (x.comp ? 10 : 0) + x.syn.length * 1.5 + (x.eq === 'Barbell' ? 3 : x.eq === 'Dumbbell' ? 1 : 0);
+// Movement patterns: each has an ordered list of preferred exercises (best first) and a fallback muscle.
+// role: main = heavy compound, comp = other compound, iso = single joint
+const PAT = {
+  squat:   { m: 'QUADS', role: 'main', p: ['Barbell Back Squat', 'Leg Press (Machine)', 'Hack Squat Machine', 'Barbell Front Squat', 'Smith Machine Squat', 'Leg Press (Plate-Loaded)', 'Dumbbell Goblet Squat'] },
+  squat2:  { m: 'QUADS', role: 'comp', p: ['Leg Press (Machine)', 'Hack Squat Machine', 'Leg Press (Plate-Loaded)', 'Smith Machine Squat', 'Barbell Front Squat', 'Dumbbell Goblet Squat', 'Barbell Back Squat'] },
+  lunge:   { m: 'QUADS', role: 'comp', p: ['Dumbbell Bulgarian Split Squat', 'Walking Lunge', 'Dumbbell Reverse Lunge', 'Smith Machine Bulgarian Split Squat', 'Barbell Reverse Lunge', 'Bodyweight Reverse Lunge'] },
+  quadiso: { m: 'QUADS', role: 'iso', p: ['Machine Seated Leg Extension', 'Plate Loaded Single Leg Extension'] },
+  hinge:   { m: 'HAMSTRINGS', role: 'main', p: ['Barbell Romanian Deadlift', 'Trap-Bar Deadlift', 'Barbell Conventional Deadlift', 'Dumbbell Romanian Deadlift'] },
+  hinge2:  { m: 'HAMSTRINGS', role: 'comp', p: ['Dumbbell Romanian Deadlift', 'Cable Pull-Through', 'Machine Back Extension', 'Barbell Romanian Deadlift', 'Trap-Bar Deadlift'] },
+  hamcurl: { m: 'HAMSTRINGS', role: 'iso', p: ['Machine Seated Leg Curl', 'Machine Lying Leg Curl', 'Nordic Hamstring Curl'] },
+  glute:   { m: 'GLUTES', role: 'comp', p: ['Barbell Hip Thrust', 'Machine Hip Thrust', 'Dumbbell Hip Thrust', 'Cable Pull-Through', 'Glute Bridge'] },
+  hpush:   { m: 'PECS', role: 'main', p: ['Barbell Bench Press', 'Dumbbell Bench Press', 'Machine Chest Press', 'Plate-Loaded Chest Press', 'Machine Seated Dip', 'Push-Up'] },
+  incpush: { m: 'PECS', role: 'comp', p: ['Dumbbell Incline Bench Press', 'Machine Incline Chest Press', 'Barbell Incline Bench Press', 'Machine Chest Press', 'Dumbbell Bench Press'] },
+  fly:     { m: 'PECS', role: 'iso', p: ['Cable Middle Fly', 'Pec Deck Chest Fly', 'Cable Incline Fly', 'Cable Crossover', 'Dumbbell Incline Fly', 'Flat Dumbbell Fly'] },
+  vpush:   { m: 'FRONT DELTS', role: 'comp', p: ['Dumbbell Seated Press', 'Machine Seated Shoulder Press', 'Barbell Seated Overhead Press', 'Hammer Seated Shoulder Press', 'Dumbbell Standing Overhead Press', 'Barbell Standing Overhead Press'] },
+  vpull:   { m: 'LATS', role: 'main', p: ['Cable Wide-Grip Lat Pulldown', 'Pull-Up (Pronated Grip)', 'Machine Lat Pulldown', 'Cable Neutral-Grip Lat Pulldown', 'Pull-Up (Neutral Grip)', 'Cable Close-Grip Lat Pulldown', 'Chin-Up', 'Machine Assisted Pull-Up'] },
+  hpull:   { m: 'LATS', role: 'comp', p: ['Machine Seated Row (Chest Supported)', 'Cable Seated Row', 'T-Bar Row (Chest Supported)', 'Dumbbell One Arm Row', 'Barbell Bent-Over Row', 'Dumbbell Incline Row', 'Machine High Row'] },
+  side:    { m: 'SIDE DELTS', role: 'iso', p: ['Cable Lateral Raise', 'Dumbbell Lateral Raise', 'Machine Lateral Raise', 'Cable One Arm Lateral Raise'] },
+  rear:    { m: 'REAR DELTS', role: 'iso', p: ['Reverse Pec Deck', 'Face Pulls', 'Dumbbell Rear Delt Fly', 'Cable Single Arm Rear Delt Fly'] },
+  biceps:  { m: 'BICEPS', role: 'iso', p: ['Seated Dumbbell Incline Curl', 'Cable Curl (Straight Bar)', 'Dumbbell Hammer Curl', 'EZ Barbell Curl', 'Dumbbell Curl', 'Machine Preacher Curl', 'Cable Hammer Curl', 'Barbell Curl'] },
+  triceps: { m: 'TRICEPS', role: 'iso', p: ['Cable Overhead Triceps Extension (with Rope)', 'Cable Pushdown (with Rope)', 'Cable Pushdown (with Straight Bar)', 'Dumbbell Overhead Triceps Extension', 'Machine Triceps Extension', 'Dumbbell Lying Triceps Extension', 'Cable Triceps Pushdown (V-bar)'] },
+  calves:  { m: 'CALVES', role: 'iso', p: ['Machine Standing Calf Raise', 'Machine Seated Calf Raise', 'Standing Calf Raise (Smith Machine)', 'Dumbbell Standing Calf Raise', 'Bodyweight Calf Raise'] },
+  abs:     { m: 'ABS', role: 'iso', p: ['Cable Crunch', 'Machine Seated Crunch', 'Hanging Leg Raise', 'Ab Wheel Rollout', 'Decline Sit-Up', 'Plank'] },
+  shrug:   { m: 'TRAPS', role: 'iso', p: ['Dumbbell Shrug', 'Barbell Shrug'] }
+};
+const FOCUS_PAT = { PECS: 'fly', LATS: 'vpull', TRAPS: 'shrug', 'FRONT DELTS': 'vpush', 'SIDE DELTS': 'side', 'REAR DELTS': 'rear', BICEPS: 'biceps', TRICEPS: 'triceps', QUADS: 'quadiso', HAMSTRINGS: 'hamcurl', GLUTES: 'glute', CALVES: 'calves', ABS: 'abs' };
+const T = s => s.split(' ').map(t => { const [k, n] = t.split(':'); return [k, +n]; });
+// Day templates, heaviest lifts first. Several variants rotate so the same day type is not identical twice.
+const TEMPL = {
+  full2: [T('squat:4 hpush:4 vpull:4 hamcurl:3 side:3 triceps:2 calves:3'), T('hinge:4 vpush:3 hpull:4 squat2:3 incpush:3 biceps:3 abs:2')],
+  full3: [T('squat:4 hpush:4 vpull:3 hamcurl:3 side:3 triceps:2 abs:2'), T('hinge:4 vpush:3 hpull:4 squat2:3 glute:3 fly:2 biceps:3 calves:3'), T('incpush:4 vpull:3 lunge:3 hinge2:3 hpull:3 rear:3 side:3 biceps:2 triceps:2 calves:3')],
+  full4: [T('squat:4 hpush:4 vpull:3 hinge:3 side:3 triceps:3 abs:2'), T('vpush:3 hpull:4 squat2:3 glute:3 hamcurl:3 biceps:3 calves:3'), T('incpush:4 vpull:3 lunge:3 hinge2:3 rear:3 side:3 triceps:2'), T('hpush:3 hpull:3 quadiso:3 hamcurl:3 fly:2 biceps:3 calves:3 abs:2')],
+  upper: [T('hpush:4 hpull:4 vpush:3 vpull:3 side:3 triceps:3 biceps:3'), T('incpush:4 vpull:4 hpull:3 vpush:3 rear:3 fly:2 triceps:3 biceps:3')],
+  lower: [T('squat:4 hinge:4 hamcurl:3 lunge:3 calves:4 abs:3'), T('squat2:4 glute:4 hamcurl:3 quadiso:3 hinge2:3 calves:4 abs:3')],
+  push: [T('hpush:3 vpush:3 incpush:3 fly:2 side:4 triceps:3 triceps:3'), T('incpush:3 vpush:3 hpush:3 side:4 fly:2 triceps:3 triceps:3')],
+  pull: [T('vpull:4 hpull:4 rear:3 biceps:3 biceps:3 shrug:2'), T('hpull:4 vpull:3 rear:3 biceps:3 biceps:3 shrug:2')],
+  legs: [T('squat:4 hinge:3 hamcurl:3 lunge:3 calves:4 abs:3'), T('squat2:4 glute:3 hamcurl:3 quadiso:3 hinge2:3 calves:4 abs:3')]
+};
+const DROP_ORDER = ['abs', 'calves', 'shrug', 'rear', 'fly', 'quadiso', 'biceps', 'triceps', 'side', 'hamcurl'];
+const WK_BOOST_MAX = 16;
 function dayTypes(split, n) {
   if (split === 'fullbody') return Array(n).fill('full');
   if (split === 'upperlower') return Array.from({ length: n }, (_, i) => i % 2 ? 'lower' : 'upper');
@@ -365,69 +413,76 @@ function dayTypes(split, n) {
 // opts: {days, split, minutes, equip:[...], focus:[...], lib:[...], usage: Map id->sessions}
 function generate(opts) {
   const types = dayTypes(opts.split, opts.days);
-  const setCap = Math.round(opts.minutes / 2.3);
-  const focus = new Set(opts.focus || []);
+  const setCap = Math.max(8, Math.round(opts.minutes / 2.3));
   const pool = opts.lib.filter(x => opts.equip.includes(x.eq));
+  const poolById = new Map(pool.map(x => [x.id, x]));
   const byId = new Map(opts.lib.map(x => [x.id, x]));
-  const used = new Map(); // id -> times used in this programme
-  const slots = types.map(() => []);
-  // Push scales volume to the time you have: if the week cannot fit everything, every muscle gets a proportional cut
-  const want = m => (WEEKLY[m] || 8) + (focus.has(m) ? 4 : 0);
-  const need = ORDER.reduce((a, m) => a + (types.some(t => GROUPS[t].includes(m)) ? want(m) : 0), 0);
-  const scale = Math.min(1, (setCap * types.length * 1.2) / need);
-  let mi = 0;
-  for (const m of ORDER) {
-    const target = Math.max(6, Math.round(want(m) * scale)); mi++;
-    const elig = types.map((t, i) => GROUPS[t].includes(m) ? i : -1).filter(i => i >= 0);
-    if (!elig.length) continue;
-    const per = Math.max(2, Math.round(target / elig.length));
-    const use = Math.min(elig.length, Math.max(elig.length > 1 ? 2 : 1, Math.ceil(target / DAY_MAX)));
-    // spread across eligible days
-    const picks = []; for (let k = 0; k < use; k++) picks.push(elig[(Math.floor(k * elig.length / use) + mi) % elig.length]);
-    const each = Math.min(DAY_MAX, Math.round(target / picks.length));
-    picks.forEach(di => slots[di].push({ m, sets: each }));
-  }
-  const chosen = new Set();
+  const usage = opts.usage;
+  const hist = id => (usage && usage.get && (usage.get(id) || []).length) || 0;
+  const usedProg = new Map(), occ = {}, focusDays = {};
+  const pick = (key, dayIds) => {
+    const P = PAT[key];
+    let c = P.p.map((n, i) => ({ x: poolById.get(slug(n)), i })).filter(o => o.x && !dayIds.has(o.x.id));
+    if (!c.length) c = pool.filter(x => !dayIds.has(x.id) && x.main.includes(P.m) && (P.role === 'iso' ? !x.comp : x.comp)).map(x => ({ x, i: 9 }));
+    if (!c.length) return null;
+    const sc = o => -3 * (usedProg.get(o.x.id) || 0) - 0.7 * o.i + Math.min(2, hist(o.x.id) / 20);
+    c.sort((a, b) => sc(b) - sc(a));
+    return c[0].x;
+  };
   const days = types.map((t, di) => {
-    const ex = [];
-    const mine = slots[di].slice().sort((a, b) => ORDER.indexOf(a.m) - ORDER.indexOf(b.m));
-    for (const s of mine) {
-      let cands = pool.filter(x => x.main[0] === s.m).filter(x => !ex.some(e => e.id === x.id));
-      if (!cands.length) cands = pool.filter(x => x.main.includes(s.m)).filter(x => !ex.some(e => e.id === x.id));
-      if (!cands.length) continue;
-      const score = x => (x.comp ? 3 : 0) + Math.min(2, ((opts.usage && opts.usage.get(x.id)) || []).length / 20) - (used.get(x.id) || 0) * 2.5 + (x.main[0] === s.m ? 1 : 0);
-      cands.sort((a, b) => score(b) - score(a));
-      const first = ![...chosen].some(k => k.startsWith(s.m + ':'));
-      const pick = cands[0];
-      used.set(pick.id, (used.get(pick.id) || 0) + 1); chosen.add(s.m + ':' + pick.id);
-      let n = s.sets; const compound = pick.comp;
-      ex.push({ id: pick.id, sets: Math.max(2, Math.min(5, n)), reps: 12, m: s.m, comp: compound, f: fatigue(pick) });
-      // second exercise for high-volume slots
-      if (n >= 7) {
-        const c2 = cands.filter(x => x.id !== pick.id && !x.comp).concat(cands.filter(x => x.id !== pick.id && x.comp))[0];
-        if (c2) { used.set(c2.id, (used.get(c2.id) || 0) + 1); ex[ex.length - 1].sets = Math.ceil(n / 2); ex.push({ id: c2.id, sets: Math.floor(n / 2), reps: 12, m: s.m, comp: c2.comp, f: fatigue(c2) }); }
-      }
+    const key = t === 'full' ? (opts.days <= 2 ? 'full2' : opts.days === 3 ? 'full3' : 'full4') : t;
+    occ[key] = key in occ ? occ[key] + 1 : 0;
+    const arr = TEMPL[key], tpl = arr[occ[key] % arr.length].map(x => x.slice());
+    for (const f of (opts.focus || [])) {
+      if (GROUPS[t].includes(f) && FOCUS_PAT[f] && (focusDays[f] || 0) < 2) { tpl.push([FOCUS_PAT[f], 3]); focusDays[f] = (focusDays[f] || 0) + 1; }
     }
-    // Push order: most fatiguing first, tapering to single-joint isolation work
-    ex.sort((a, b) => (b.f - a.f) || (ORDER.indexOf(a.m) - ORDER.indexOf(b.m)));
-    // rep ranges: heavy 4 to 6 for the hardest compound, 8 to 10 for other compounds, 12 to 15 for isolation; undulate by day
-    let heavy = false; const odd = di % 2 === 1;
-    ex.forEach(e => { if (e.comp && !heavy) { e.reps = odd ? 8 : 6; heavy = true; } else if (e.comp) e.reps = odd ? 10 : 8; else e.reps = odd ? 15 : 12; });
-    // trim to time cap
+    const ids = new Set(), ex = [];
+    for (const [k, sets] of tpl) {
+      const x = pick(k, ids); if (!x) continue;
+      ids.add(x.id); usedProg.set(x.id, (usedProg.get(x.id) || 0) + 1);
+      ex.push({ id: x.id, sets, k, role: PAT[k].role, m: x.main[0], f: fatigue(x) });
+    }
+    const rank = { main: 0, comp: 1, iso: 2 };
+    ex.sort((a, b) => (rank[a.role] - rank[b.role]) || (b.f - a.f));
+    // fit to the time you have: trim finishers first, then top sets
     const total = () => ex.reduce((s, e) => s + e.sets, 0);
-    const trimOrder = ['ABS', 'CALVES', 'REAR DELTS', 'BICEPS', 'TRICEPS', 'SIDE DELTS'];
-    let guard = 60;
+    let guard = 80;
     while (total() > setCap && guard--) {
-      const cand = ex.filter(e => e.sets > 2).sort((a, b) => trimOrder.indexOf(b.m) - trimOrder.indexOf(a.m) || b.sets - a.sets)[0];
-      if (cand && total() - 1 >= setCap - 0) cand.sets--; else { const dropI = ex.findIndex(e => trimOrder.includes(e.m) && e.sets <= 2); if (dropI >= 0) ex.splice(dropI, 1); else break; }
+      let c = ex.filter(e => e.role === 'iso' && e.sets > 2).sort((a, b) => DROP_ORDER.indexOf(a.k) - DROP_ORDER.indexOf(b.k) || b.sets - a.sets)[0];
+      if (!c) c = ex.filter(e => e.role !== 'iso' && e.sets > 3).sort((a, b) => b.sets - a.sets)[0];
+      if (c) { c.sets--; continue; }
+      const di2 = ex.map((e, i) => ({ e, i })).filter(o => o.e.role === 'iso').sort((a, b) => DROP_ORDER.indexOf(a.e.k) - DROP_ORDER.indexOf(b.e.k))[0];
+      if (di2) { ex.splice(di2.i, 1); continue; }
+      c = ex.filter(e => e.sets > 2).sort((a, b) => b.sets - a.sets)[0]; if (c) c.sets--; else break;
     }
     // Push: no more than DAY_MAX hard sets of one muscle in a day
-    const dayDirect = m => ex.reduce((a, e) => { const x = byId.get(e.id); return a + (x && x.main[0] === m ? e.sets : 0); }, 0);
-    for (const m of MUSCLES) { let g2 = 30; while (dayDirect(m) > DAY_MAX && g2--) { const c = ex.filter(e => { const x = byId.get(e.id); return x && x.main[0] === m && e.sets > 2; }).sort((a, b) => b.sets - a.sets)[0]; if (c) c.sets--; else { const i = ex.findIndex(e => { const x = byId.get(e.id); return x && x.main[0] === m; }); if (i < 0) break; ex.splice(i, 1); } } }
-    const nm = { full: 'Full body', upper: 'Upper', lower: 'Lower', push: 'Push', pull: 'Pull', legs: 'Legs' }[t];
-    return { name: `Day ${di + 1} (${nm})`, rest: false, ex: ex.map(e => ({ id: e.id, sets: e.sets, reps: e.reps })) };
+    for (const m of MUSCLES) {
+      let g3 = 30; const dd = () => ex.reduce((a, e) => a + (e.m === m ? e.sets : 0), 0);
+      while (dd() > DAY_MAX && g3--) { const c = ex.filter(e => e.m === m && e.sets > 2).sort((a, b) => b.sets - a.sets)[0]; if (c) c.sets--; else { const i = ex.findIndex(e => e.m === m); if (i < 0) break; ex.splice(i, 1); } }
+    }
+    return { t, ex };
   });
-  return days;
+  // longer sessions: add sets to the muscles with the least weekly volume, within Push's limits
+  const wkVol = () => { const w = {}; for (const m of MUSCLES) w[m] = 0; days.forEach(d => { const v = planVolume(d.ex.map(e => ({ id: e.id, sets: e.sets })), byId); for (const m of MUSCLES) w[m] += v[m].direct + 0.5 * v[m].syn; }); return w; };
+  days.forEach(d => {
+    let g2 = 60;
+    while (g2--) {
+      const tot = d.ex.reduce((s, e) => s + e.sets, 0); if (tot >= setCap - 0.5) break;
+      const w = wkVol(), dayDirect = m => d.ex.reduce((a, e) => a + (e.m === m ? e.sets : 0), 0);
+      const c = d.ex.filter(e => e.sets < (e.role === 'iso' ? 4 : 5) && dayDirect(e.m) < DAY_MAX && (w[e.m] || 0) < WK_BOOST_MAX).sort((a, b) => ((w[a.m] || 0) + (a.m === 'CALVES' || a.m === 'ABS' ? 6 : 0)) - ((w[b.m] || 0) + (b.m === 'CALVES' || b.m === 'ABS' ? 6 : 0)))[0];
+      if (!c) break; c.sets++;
+    }
+  });
+  const nm = { full: 'Full body', upper: 'Upper', lower: 'Lower', push: 'Push', pull: 'Pull', legs: 'Legs' };
+  return days.map((d, di) => {
+    const odd = di % 2 === 1; let heavy = false;
+    d.ex.forEach(e => {
+      if (e.role !== 'iso' && !heavy) { e.reps = odd ? 8 : 6; heavy = true; }
+      else if (e.role !== 'iso') e.reps = odd ? 10 : 8;
+      else e.reps = odd ? 15 : 12;
+    });
+    return { name: `Day ${di + 1} (${nm[d.t]})`, rest: false, ex: d.ex.map(e => ({ id: e.id, sets: e.sets, reps: e.reps })) };
+  });
 }
 
 function planCheck(prog, libMap) {
