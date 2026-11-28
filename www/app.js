@@ -281,7 +281,7 @@ function viewMore() {
   ${flagged.map(f => `<div class="card flat" style="margin-bottom:8px"><div class="t" style="font-weight:600">${esc(f.e.name)}</div><div class="sub">${esc(fd(f.w.date))} · set ${f.i + 1} · logged as ${fmt(f.s.r0)} reps at ${fmt(f.s.w0)} kg</div>
   <div class="row" style="margin-top:8px"><input class="in" style="width:84px" inputmode="decimal" aria-label="Corrected weight" data-fx="w" value="${esc(f.s.w)}"><input class="in" style="width:70px" inputmode="numeric" aria-label="Corrected reps" data-fx="r" value="${esc(f.s.r)}"><button class="btn small primary" data-a="fixset" data-w="${esc(f.w.id)}" data-e="${esc(f.e.id)}" data-i="${f.i}">Save fix</button><button class="btn small" data-a="okset" data-w="${esc(f.w.id)}" data-e="${esc(f.e.id)}" data-i="${f.i}">That's right</button></div></div>`).join('')}</section>
   <section class="card"><h3>Your data</h3><div class="sub" style="margin:2px 0 10px">Everything lives on this phone. Back up now and then, especially before changing phone.</div>
-  <div class="row" style="flex-direction:column;align-items:stretch"><button class="btn" data-a="backup">Back up everything</button><button class="btn" data-a="restore">Restore from a backup</button><button class="btn" data-a="export">Export history as CSV</button><button class="btn" data-a="importpush">Import Push history (CSV)</button></div>
+  <div class="row" style="flex-direction:column;align-items:stretch"><button class="btn" data-a="backup">Back up everything</button><button class="btn" data-a="restore">Restore from a backup</button><button class="btn" data-a="export">Export history as CSV</button><button class="btn" data-a="importpush">Import Push history (CSV)</button><button class="btn" data-a="importplan">Import a programme (file)</button></div>
   <input type="file" id="filepick" accept=".json,.csv,text/csv,application/json,text/plain" hidden></section>`;
 }
 
@@ -511,7 +511,8 @@ const ACT = {
     const ok = await saveFile('ovrld-backup-' + A.today + '.json', JSON.stringify({ ovrld: 1, data: o })); if (ok) toast('Backup ready');
   },
   restore() { A.pick = 'restore'; $('#filepick').value = ''; $('#filepick').click(); },
-  importpush() { A.pick = 'push'; $('#filepick').value = ''; $('#filepick').click(); }
+  importpush() { A.pick = 'push'; $('#filepick').value = ''; $('#filepick').click(); },
+  importplan() { A.pick = 'plan'; $('#filepick').value = ''; $('#filepick').click(); }
 };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el) return;
@@ -533,7 +534,14 @@ document.addEventListener('change', e => {
   const rd = new FileReader();
   rd.onload = () => {
     try {
-      if (A.pick === 'restore') {
+      if (A.pick === 'plan') {
+        const o = JSON.parse(rd.result); if (!o || !o.ovrldPlan || !Array.isArray(o.days)) throw new Error('not a programme');
+        const missing = [];
+        o.days.forEach(d => (d.ex || []).forEach(e => { if (!A.libMap.has(e.id)) missing.push(e.id); }));
+        if (missing.length) throw new Error('unknown exercises');
+        const p = { id: 'p' + Date.now(), name: o.name || 'Imported programme', days: o.days.map(d => ({ name: d.name, rest: !!d.rest, ex: (d.ex || []).map(e => ({ id: e.id, sets: +e.sets, reps: +e.reps })) })) };
+        A.plans.push(p); savePlan(p); A.settings.current = p.id; saveSettings(); A.ui.plan = null; A.tab = 'plan'; render(); toast('Programme imported and set as current');
+      } else if (A.pick === 'restore') {
         const o = JSON.parse(rd.result); if (!o || !o.ovrld || !o.data) throw new Error('not a backup');
         Object.keys(o.data).forEach(k => { if (k.startsWith('rb:')) localStorage.setItem(k, o.data[k]); });
         toast('Restored'); setTimeout(() => location.reload(), 600);
