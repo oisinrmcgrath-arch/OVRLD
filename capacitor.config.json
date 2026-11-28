@@ -1,0 +1,13 @@
+{
+  "appId": "com.oisin.ovrld",
+  "appName": "OVRLD",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#0E0E0E"
+    }
+  }
+}
