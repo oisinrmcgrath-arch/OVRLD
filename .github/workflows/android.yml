@@ -25,7 +25,7 @@ jobs:
           cp node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2 www/fonts/
       - name: Icons
         run: |
-          pip install pillow
+          pip install pillow fonttools brotli
           python3 scripts/make_icons.py
       - name: Create Android project
         run: |
