@@ -117,7 +117,7 @@ function viewHome() {
     const day = prog.days[ni];
     next = `<section class="card"><div class="eyebrow">Next up · ${esc(prog.name)}</div><h1>${esc(day.name)}</h1><div class="list" style="margin:6px 0 12px">${day.ex.map(p => {
       const x = A.libMap.get(p.id), t = R.nextTarget(sessions(p.id), x ? x.eq : '', p.reps);
-      return `<div class="li"><div><div class="t">${esc(exName(p.id))}</div><div class="d">${t ? 'Target ' + fmt(t.w) + ' kg × ' + t.r : 'New exercise'}</div></div><div class="num">${p.sets}×${p.reps}</div></div>`;
+      return `<div class="li"><div><div class="t">${esc(exName(p.id))}</div><div class="d">${isUnavail(p.id) ? 'Marked unavailable, will be swapped' : t ? 'Target ' + fmt(t.w) + ' kg × ' + t.r : 'New exercise'}</div></div><div class="num">${p.sets}×${p.reps}</div></div>`;
     }).join('')}</div><button class="btn primary wide" data-a="startday" data-p="${esc(prog.id)}" data-d="${ni}">Start ${esc(day.name)}</button></section>`;
     const others = prog.days.map((d, i) => [d, i]).filter(([d, i]) => !d.rest && i !== ni && d.ex.length);
     if (others.length) next += `<div class="chips" style="margin-bottom:12px"><span class="sub" style="align-self:center">Or train:</span>${others.map(([d, i]) => `<button class="chip" data-a="startday" data-p="${esc(prog.id)}" data-d="${i}">${esc(d.name)}</button>`).join('')}</div>`;
@@ -152,7 +152,7 @@ function exCard(e, ei) {
     <input class="in sm${s.done ? ' done' : ''}" inputmode="numeric" placeholder="–" aria-label="Reps in reserve, set ${si + 1}" data-f="i" data-ei="${ei}" data-si="${si}" value="${esc(s.i == null ? '' : s.i)}">
     <button class="chk${s.done ? ' on' : ''}" data-a="toggle" data-ei="${ei}" data-si="${si}" aria-label="Mark set ${si + 1} ${s.done ? 'not done' : 'done'}">✓</button>${ok ? '<div class="pbtag">New personal best</div>' : ''}`;
   }).join('');
-  return `<section class="card ex"><div class="exh"><div><h2>${esc(e.name)}</h2><div class="sub">${x.main.map(mlabel).join(', ')}${x.eq ? ' · ' + esc(x.eq) : ''}</div></div><button class="icon" data-a="exmenu" data-ei="${ei}" aria-label="Exercise options">⋯</button></div>${tg}
+  return `<section class="card ex"><div class="exh"><div><h2>${esc(e.name)}</h2><div class="sub">${x.main.map(mlabel).join(', ')}${x.eq ? ' · ' + esc(x.eq) : ''}</div></div><button class="icon" data-a="exmenu" data-ei="${ei}" aria-label="Exercise options">⋯</button></div>${e.sub ? `<div class="sub" style="margin-bottom:8px">Instead of ${esc(e.sub)}, which you marked unavailable.</div>` : ''}${tg}
   ${pl && !(e.tgt && e.tgt.mode) ? `<div class="warn">Stuck: no progress in ${pl.streak} sessions. <button class="link" data-a="swaps" data-ei="${ei}">See swaps</button></div>` : ''}
   <div class="sets"><div class="sh">Set</div><div class="sh">Last</div><div class="sh">kg</div><div class="sh">Reps</div><div class="sh" title="Reps in reserve">RIR</div><div class="sh"></div>${rows}</div>
   <div class="sub" style="margin-top:6px">RIR is reps you had left. Sets with 4 or more spare do not count as hard sets.</div>
@@ -183,7 +183,7 @@ function viewPlan() {
   }
   const p = open;
   const days = p.days.map((d, di) => `<section class="card"><div class="row"><input class="in txt grow" aria-label="Day name" data-f="dname" data-d="${di}" value="${esc(d.name)}"><button class="icon" data-a="dmove" data-d="${di}" data-dir="-1" aria-label="Move day up">↑</button><button class="icon" data-a="dmove" data-d="${di}" data-dir="1" aria-label="Move day down">↓</button></div>
-  ${d.rest ? '<div class="sub" style="margin-top:8px">Rest day</div>' : d.ex.map((e, ei) => `<div class="pex"><div class="nm">${esc(exName(e.id))}${R.plateau(sessions(e.id)) ? ' <span class="pill bad">Stuck</span>' : ''}</div><div class="stepper"><button data-a="pstep" data-d="${di}" data-e="${ei}" data-k="sets" data-delta="-1" aria-label="Fewer sets">−</button><b>${e.sets}</b><button data-a="pstep" data-d="${di}" data-e="${ei}" data-k="sets" data-delta="1" aria-label="More sets">+</button></div><span class="sub">×</span><div class="stepper"><button data-a="pstep" data-d="${di}" data-e="${ei}" data-k="reps" data-delta="-1" aria-label="Fewer reps">−</button><b>${e.reps}</b><button data-a="pstep" data-d="${di}" data-e="${ei}" data-k="reps" data-delta="1" aria-label="More reps">+</button></div><button class="icon" data-a="pexmenu" data-d="${di}" data-e="${ei}" aria-label="Exercise options">⋯</button></div>`).join('')}
+  ${d.rest ? '<div class="sub" style="margin-top:8px">Rest day</div>' : d.ex.map((e, ei) => `<div class="pex"><div class="nm">${esc(exName(e.id))}${R.plateau(sessions(e.id)) ? ' <span class="pill bad">Stuck</span>' : ''}${isUnavail(e.id) ? ' <span class="pill">Unavailable</span>' : ''}</div><div class="stepper"><button data-a="pstep" data-d="${di}" data-e="${ei}" data-k="sets" data-delta="-1" aria-label="Fewer sets">−</button><b>${e.sets}</b><button data-a="pstep" data-d="${di}" data-e="${ei}" data-k="sets" data-delta="1" aria-label="More sets">+</button></div><span class="sub">×</span><div class="stepper"><button data-a="pstep" data-d="${di}" data-e="${ei}" data-k="reps" data-delta="-1" aria-label="Fewer reps">−</button><b>${e.reps}</b><button data-a="pstep" data-d="${di}" data-e="${ei}" data-k="reps" data-delta="1" aria-label="More reps">+</button></div><button class="icon" data-a="pexmenu" data-d="${di}" data-e="${ei}" aria-label="Exercise options">⋯</button></div>`).join('')}
   <div class="row" style="margin-top:10px">${d.rest ? '' : `<button class="btn small" data-a="paddex" data-d="${di}">Add exercise</button>`}<button class="btn small danger" data-a="pdelday" data-d="${di}">Delete day</button></div></section>`).join('');
   return `<header class="top"><div><button class="link" data-a="pback">All programmes</button><input class="in txt" style="margin-top:6px" aria-label="Programme name" data-f="pname" value="${esc(p.name)}"></div></header>
   <div class="row" style="margin-bottom:12px">${p.id !== A.settings.current ? `<button class="btn small primary" data-a="pcurrent" data-p="${esc(p.id)}">Make current</button>` : '<span class="pill acc">Current</span>'}<button class="btn small" data-a="pdup" data-p="${esc(p.id)}">Duplicate</button>${A.plans.length > 1 ? `<button class="btn small danger" data-a="pdel" data-p="${esc(p.id)}">Delete</button>` : ''}</div>
@@ -217,10 +217,33 @@ function viewProgress() {
   <div class="hd"><h3>Recent sessions</h3></div><section class="card list">${ss.slice(-8).reverse().map(s => `<div class="li"><div><div class="t">${esc(fd(s.date))}${s.pb ? ' <span class="pill pb">PB</span>' : ''}${s.mode ? ' <span class="pill">' + ({ overload: 'Heavy one', retry: 'Retry', deload: 'Reset' }[s.mode] || '') + '</span>' : ''}</div><div class="d">${esc(R.describeSets(s.sets))}</div></div><div class="num">${fmt(R.r1(s.best))}</div></div>`).join('')}</section>
   <div class="hd"><h3>Latest personal bests</h3></div><section class="card list">${A.idx.pbs.slice(-12).reverse().map(p => `<div class="li"><div><div class="t">${esc(p.name)}</div><div class="d">${esc(fdy(p.date))} · ${fmt(p.w)} kg × ${p.r}</div></div><div class="num">${fmt(R.r1(p.e1))}</div></div>`).join('')}</section>`;
 }
+const FAMILY = { Barbell: 'free', 'EZ Barbell': 'free', Dumbbell: 'free', Plates: 'free', Kettlebell: 'free', Machine: 'stack', Cable: 'stack', Bodyweight: 'body', 'Weighted Bodyweight': 'body' };
+const PATTERNS = ['leg press', 'pulldown', 'pull-up', 'pullup', 'chin', 'pushdown', 'face pull', 'pullover', 'press', 'row', 'fly', 'curl', 'extension', 'raise', 'squat', 'lunge', 'deadlift', 'thrust', 'crunch', 'calf', 'shrug', 'dip', 'kickback', 'twist', 'plank', 'good morning', 'step'];
+const MODS = ['incline', 'decline', 'overhead', 'seated', 'standing', 'lying', 'one arm', 'single', 'close-grip', 'wide-grip', 'reverse', 'romanian', 'front', 'hammer', 'smith', 'trap-bar'];
+const hasAny = (n, list) => list.filter(w => n.includes(w));
+const unavail = () => A.settings.unavail || [];
+const isUnavail = id => unavail().includes(id);
+// How close is y to x as a stand-in? Same muscles first, then equipment, then the movement itself.
+function closeness(x, y) {
+  let score = 0; const why = [];
+  const sameMain = x.main.length === y.main.length && x.main.every(m => y.main.includes(m));
+  if (sameMain) { score += 6; why.push('Same muscles'); } else if (y.main.includes(x.main[0])) { score += 3; why.push(mlabel(x.main[0])); }
+  const xs = new Set(x.syn), ys = new Set(y.syn), inter = [...xs].filter(m => ys.has(m)).length, uni = new Set([...xs, ...ys]).size;
+  if (uni) score += 3 * inter / uni;
+  if (x.eq === y.eq) { score += 3; why.push(y.eq); } else if (FAMILY[x.eq] && FAMILY[x.eq] === FAMILY[y.eq]) { score += 1.5; why.push(y.eq); } else why.push(y.eq);
+  if (x.comp === y.comp) score += 2;
+  const xn = x.name.toLowerCase(), yn = y.name.toLowerCase();
+  const pp = hasAny(xn, PATTERNS).filter(w => yn.includes(w));
+  if (pp.length) { score += 4; why.push('same movement'); }
+  score += hasAny(xn, MODS).filter(w => yn.includes(w)).length * 1.2;
+  return { score, why: why.join(' · ') };
+}
 function swapsFor(id) {
   const x = A.libMap.get(id); if (!x) return [];
   const plan = curPlan(); const inPlan = new Set(); if (plan) plan.days.forEach(d => d.ex.forEach(e => inPlan.add(e.id)));
-  return A.lib.filter(y => y.id !== id && !inPlan.has(y.id) && y.main[0] === x.main[0]).sort((a, b) => lastCount(a.id) - lastCount(b.id) || (b.comp === x.comp) - (a.comp === x.comp));
+  return A.lib.filter(y => y.id !== id && !inPlan.has(y.id) && !isUnavail(y.id) && y.main.includes(x.main[0]))
+    .map(y => Object.assign({}, y, closeness(x, y)))
+    .sort((a, b) => b.score - a.score || lastCount(a.id) - lastCount(b.id));
 }
 
 /* ---- muscles ---- */
@@ -251,6 +274,7 @@ function viewMore() {
   ${chart(rows.map(r => ({ x: R.toMs(r.d), y: r.v })), kind)}
   <div class="row" style="margin-top:10px"><input class="in" style="width:110px" inputmode="decimal" id="bval" placeholder="${unit}" aria-label="Value in ${unit}"><button class="btn primary" data-a="bsave">Log ${kind}</button></div>
   <div class="list">${rows.slice(-5).reverse().map(r => `<div class="li"><div class="d">${esc(fdy(r.d))}</div><div class="row"><span class="num">${fmt(r.v)} ${unit}</span><button class="link" data-a="bdel" data-d="${esc(r.d)}" data-k="${esc(r.k)}" data-v="${r.v}">Delete</button></div></div>`).join('')}</div></section>
+  ${unavail().length ? `<section class="card"><h3>Not available at this gym</h3><div class="sub" style="margin:2px 0 8px">These are skipped in swaps and new programmes, and swapped out when you start a workout. Switch them back whenever your gym changes.</div><div class="list">${unavail().map(i => `<div class="li"><div class="t">${esc(exName(i))}</div><button class="btn small" data-a="avail" data-id="${esc(i)}">Available again</button></div>`).join('')}</div><button class="btn small danger" data-a="availall">Everything is available</button></section>` : ''}
   <section class="card"><h3>Look</h3><div class="chips" style="margin-top:8px">${[['dark', 'Dark'], ['light', 'Light'], ['auto', 'Auto']].map(([k, l]) => { const cur = { label: 'light', ink: 'dark' }[A.settings.theme] || A.settings.theme || 'dark'; return `<button class="chip${cur === k ? ' on' : ''}" data-a="theme" data-k="${k}">${l}</button>`; }).join('')}</div></section>
   <section class="card"><h3>Rest timer</h3><div class="chips" style="margin-top:8px">${[60, 90, 120, 180, 240].map(s => `<button class="chip${A.settings.rest === s ? ' on' : ''}" data-a="restset" data-s="${s}">${s >= 120 ? s / 60 + ' min' : s + ' s'}</button>`).join('')}</div><div class="sub" style="margin-top:6px">Starts when you tick a set.</div></section>
   <section class="card"><h3>Check your data</h3><div class="sub" style="margin:2px 0 10px">${flagged.length ? `${flagged.length} sets look like typing slips, for example 524 kg or 76 reps. They are left out of personal bests and charts until you fix them.` : 'No suspicious sets left.'}</div>
@@ -278,11 +302,11 @@ function renderSheet() {
   else if (s.type === 'summary') h = `<div class="ph"><h2>Workout saved</h2>${close}</div><div class="stat"><div class="tile"><b>${s.sets}</b><span>sets</span></div><div class="tile"><b>${fmt(Math.round(s.vol))}</b><span>kg volume</span></div><div class="tile"><b>${s.mins}</b><span>minutes</span></div></div>${s.pbs.length ? `<section class="card"><h3>${s.pbs.length} new personal best${s.pbs.length > 1 ? 's' : ''}</h3>${s.pbs.map(p => `<div class="li"><div class="t">${esc(p.name)}</div><div class="num">${fmt(p.w)} × ${p.r}</div></div>`).join('')}</section>` : '<div class="sub" style="margin-bottom:12px">No new bests this time. Consistent work still counts.</div>'}<button class="btn primary wide" data-a="closesheet">Done</button>`;
   else if (s.type === 'exmenu') {
     const e = A.active.ex[s.ei];
-    h = `<div class="ph"><h2>${esc(e.name)}</h2>${close}</div><div class="row" style="flex-direction:column;align-items:stretch"><button class="btn" data-a="exup" data-ei="${s.ei}">Move up</button><button class="btn" data-a="exdown" data-ei="${s.ei}">Move down</button><button class="btn" data-a="exswap" data-ei="${s.ei}">Swap for another exercise</button><button class="btn" data-a="swaps" data-ei="${s.ei}">Suggest swaps</button><button class="btn" data-a="exprog" data-ei="${s.ei}">View progress</button><button class="btn danger" data-a="exrm" data-ei="${s.ei}">Remove from workout</button></div>`;
+    h = `<div class="ph"><h2>${esc(e.name)}</h2>${close}</div><div class="row" style="flex-direction:column;align-items:stretch"><button class="btn" data-a="exup" data-ei="${s.ei}">Move up</button><button class="btn" data-a="exdown" data-ei="${s.ei}">Move down</button><button class="btn" data-a="exswap" data-ei="${s.ei}">Swap for another exercise</button><button class="btn" data-a="swaps" data-ei="${s.ei}">Suggest swaps</button><button class="btn" data-a="exprog" data-ei="${s.ei}">View progress</button><button class="btn" data-a="unavail" data-ei="${s.ei}">I don't have this here</button><button class="btn danger" data-a="exrm" data-ei="${s.ei}">Remove from workout</button></div>`;
   }
   else if (s.type === 'swaps') {
     const e = A.active.ex[s.ei]; const alts = swapsFor(e.id).slice(0, 8);
-    h = `<div class="ph"><h2>Swap ${esc(e.name)}</h2>${close}</div><div class="sub" style="margin-bottom:8px">Same main muscle, not already in your programme. Least used first.</div><div class="card list">${alts.map(a => `<div class="li"><div><div class="t">${esc(a.name)}</div><div class="d">${esc(a.eq)} · ${lastCount(a.id) ? lastCount(a.id) + ' sessions' : 'never tried'}</div></div><div class="row" style="flex-wrap:nowrap"><button class="btn small" data-a="doswap" data-ei="${s.ei}" data-id="${esc(a.id)}" data-plan="0">Today</button><button class="btn small primary" data-a="doswap" data-ei="${s.ei}" data-id="${esc(a.id)}" data-plan="1">Programme</button></div></div>`).join('') || '<div class="empty">No alternatives found.</div>'}</div><div class="sub">Today swaps it for this session only. Programme also changes it in the plan from now on.</div>`;
+    h = `<div class="ph"><h2>Swap ${esc(e.name)}</h2>${close}</div><div class="sub" style="margin-bottom:8px">Closest first: same muscles, then equipment, then the movement. Skips anything you have marked unavailable.</div><div class="card list">${alts.map(a => `<div class="li"><div><div class="t">${esc(a.name)}</div><div class="d">${esc(a.why)} · ${lastCount(a.id) ? lastCount(a.id) + ' sessions' : 'never tried'}</div></div><div class="row" style="flex-wrap:nowrap"><button class="btn small" data-a="doswap" data-ei="${s.ei}" data-id="${esc(a.id)}" data-plan="0">Today</button><button class="btn small primary" data-a="doswap" data-ei="${s.ei}" data-id="${esc(a.id)}" data-plan="1">Programme</button></div></div>`).join('') || '<div class="empty">No alternatives found.</div>'}</div><div class="sub">Today swaps it for this session only. Programme also changes it in the plan from now on.</div>`;
   }
   else if (s.type === 'pexmenu') {
     const p = A.plans.find(q => q.id === A.ui.plan), e = p.days[s.d].ex[s.e];
@@ -299,7 +323,7 @@ function renderSheet() {
 }
 function pickList(s) {
   const q = A.ui.q.trim().toLowerCase();
-  let l = A.lib.filter(x => (A.ui.mf === 'ALL' || x.main.includes(A.ui.mf)) && (!q || x.name.toLowerCase().includes(q)));
+  let l = A.lib.filter(x => (A.ui.mf === 'ALL' || x.main.includes(A.ui.mf)) && (!q || x.name.toLowerCase().includes(q)) && (s.ctx === 'lib' || !isUnavail(x.id)));
   if (s.onlyDone) l = l.filter(x => lastCount(x.id) > 0);
   l.sort((a, b) => lastCount(b.id) - lastCount(a.id) || a.name.localeCompare(b.name));
   return l.slice(0, 60).map(x => `<div class="li" data-a="pickex" data-id="${esc(x.id)}" style="cursor:pointer"><div><div class="t">${esc(x.name)}</div><div class="d">${x.main.map(mlabel).join(', ')} · ${esc(x.eq)}${lastCount(x.id) ? ' · ' + lastCount(x.id) + ' sessions' : ''}</div></div></div>`).join('') || '<div class="empty">No matches.</div>';
@@ -359,7 +383,15 @@ const ACT = {
   tab(el) { A.tab = el.dataset.k; A.sheet = null; render(); window.scrollTo(0, 0); },
   reload() { location.reload(); },
   closesheet() { closeSheet(); },
-  startday(el) { const p = A.plans.find(q => q.id === el.dataset.p), d = p.days[+el.dataset.d]; startActive(d.name, d.ex.map(e => mkEx(e.id, e.sets, e.reps)), p.id); },
+  startday(el) {
+    const p = A.plans.find(q => q.id === el.dataset.p), d = p.days[+el.dataset.d];
+    const used = new Set(d.ex.map(e => e.id));
+    const ex = d.ex.map(e => {
+      if (isUnavail(e.id)) { const a = swapsFor(e.id).find(z => !used.has(z.id)); if (a) { used.add(a.id); const n = mkEx(a.id, e.sets, e.reps); n.sub = exName(e.id); return n; } }
+      return mkEx(e.id, e.sets, e.reps);
+    });
+    startActive(d.name, ex, p.id);
+  },
   startempty() { startActive('Workout', [], null); openSheet({ type: 'pick', ctx: 'session', title: 'Add your first exercise' }); },
   wdetail(el) { openSheet({ type: 'wdetail', id: el.dataset.id }); },
   wdel(el) { openSheet({ type: 'confirm', title: 'Delete workout?', text: 'This removes it from your history and personal bests.', yes: 'wdel2', label: 'Delete', attrs: `data-id="${esc(el.dataset.id)}"` }); },
@@ -379,6 +411,15 @@ const ACT = {
   exrm(el) { A.active.ex.splice(+el.dataset.ei, 1); persistActive(); A.sheet = null; render(); },
   exswap(el) { openSheet({ type: 'pick', ctx: 'swapex', ei: +el.dataset.ei, title: 'Swap exercise' }); },
   swaps(el) { openSheet({ type: 'swaps', ei: +el.dataset.ei }); },
+  unavail(el) {
+    const ei = +el.dataset.ei, e = A.active.ex[ei];
+    A.settings.unavail = [...new Set([...unavail(), e.id])]; saveSettings();
+    const used = new Set(A.active.ex.map(q => q.id)), alt = swapsFor(e.id).find(a => !used.has(a.id));
+    if (alt) { const n = mkEx(alt.id, e.sets.length, e.reps || 10); n.sub = e.name; A.active.ex[ei] = n; persistActive(); toast(`Swapped for ${alt.name}. Undo under More.`); } else toast('Marked unavailable. No close alternative found.');
+    A.sheet = null; render();
+  },
+  avail(el) { A.settings.unavail = unavail().filter(i => i !== el.dataset.id); saveSettings(); render(); },
+  availall() { A.settings.unavail = []; saveSettings(); render(); },
   doswap(el) {
     const ei = +el.dataset.ei, old = A.active.ex[ei]; A.active.ex[ei] = mkEx(el.dataset.id, old.sets.length, old.reps || 10); persistActive();
     if (el.dataset.plan === '1') { const p = A.plans.find(q => q.id === A.active.prog); const d = p && p.days.find(x => x.name === A.active.name); const t = d && d.ex.find(x => x.id === old.id); if (t) { t.id = el.dataset.id; savePlan(p); toast('Swapped here and in the programme'); } else toast('Swapped for today. It was not in the programme.'); }
@@ -444,7 +485,7 @@ const ACT = {
   gentoggle(el) { const o = A.sheet.o, k = el.dataset.k, v = el.dataset.v; o[k] = o[k].includes(v) ? o[k].filter(x => x !== v) : [...o[k], v]; A.sheet.result = null; render(); },
   genrun() {
     const o = A.sheet.o; if (!o.equip.length) return toast('Choose at least one kind of equipment');
-    const r = R.generate({ days: +o.days, split: o.split, minutes: +o.minutes, equip: o.equip, focus: o.focus, lib: A.lib, usage: A.idx.byEx });
+    const r = R.generate({ days: +o.days, split: o.split, minutes: +o.minutes, equip: o.equip, focus: o.focus, lib: A.lib.filter(x => !isUnavail(x.id)), usage: A.idx.byEx });
     A.sheet.result = r; render();
     const sc = $('#pane'); if (sc) sc.scrollTop = sc.scrollHeight;
   },
