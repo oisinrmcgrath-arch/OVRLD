@@ -25,7 +25,7 @@ jobs:
           cp node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2 www/fonts/
       - name: Icons
         run: |
-          pip install pillow fonttools brotli
+          pip install pillow
           python3 scripts/make_icons.py
       - name: Create Android project
         run: |
@@ -36,6 +36,11 @@ jobs:
         run: |
           MF=android/app/src/main/AndroidManifest.xml
           grep -q POST_NOTIFICATIONS $MF || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>#' $MF
+      - name: Keep system bar icons light on the dark app background
+        run: |
+          ST=android/app/src/main/res/values/styles.xml
+          sed -i 's#<item name="android:background">@null</item>#<item name="android:background">@null</item>\n        <item name="android:windowLightStatusBar">false</item>\n        <item name="android:windowLightNavigationBar">false</item>#' $ST
+          grep -n "windowLight" $ST
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug

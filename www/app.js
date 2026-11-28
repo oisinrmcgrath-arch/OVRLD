@@ -74,7 +74,7 @@ async function saveFile(name, text) {
   if (P.Filesystem && P.Share) { try { const r = await P.Filesystem.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' }); await P.Share.share({ title: name, url: r.uri, dialogTitle: 'Save ' + name }); return true; } catch (e) { if (e && /cancel/i.test(String(e.message || e))) return false; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); return true;
 }
-function applyTheme() { const t = A.settings.theme; if (t === 'label' || t === 'ink') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+function applyTheme() { const t = A.settings.theme; document.documentElement.dataset.theme = t === 'light' || t === 'label' ? 'light' : t === 'auto' ? 'auto' : 'dark'; }
 function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => { t.style.display = 'none'; }, 2600); }
 
 /* ---------------- charts ---------------- */
@@ -251,7 +251,7 @@ function viewMore() {
   ${chart(rows.map(r => ({ x: R.toMs(r.d), y: r.v })), kind)}
   <div class="row" style="margin-top:10px"><input class="in" style="width:110px" inputmode="decimal" id="bval" placeholder="${unit}" aria-label="Value in ${unit}"><button class="btn primary" data-a="bsave">Log ${kind}</button></div>
   <div class="list">${rows.slice(-5).reverse().map(r => `<div class="li"><div class="d">${esc(fdy(r.d))}</div><div class="row"><span class="num">${fmt(r.v)} ${unit}</span><button class="link" data-a="bdel" data-d="${esc(r.d)}" data-k="${esc(r.k)}" data-v="${r.v}">Delete</button></div></div>`).join('')}</div></section>
-  <section class="card"><h3>Look</h3><div class="chips" style="margin-top:8px">${[['auto', 'Auto'], ['label', 'Yellow'], ['ink', 'Black']].map(([k, l]) => `<button class="chip${(A.settings.theme || 'auto') === k ? ' on' : ''}" data-a="theme" data-k="${k}">${l}</button>`).join('')}</div></section>
+  <section class="card"><h3>Look</h3><div class="chips" style="margin-top:8px">${[['dark', 'Dark'], ['light', 'Light'], ['auto', 'Auto']].map(([k, l]) => { const cur = { label: 'light', ink: 'dark' }[A.settings.theme] || A.settings.theme || 'dark'; return `<button class="chip${cur === k ? ' on' : ''}" data-a="theme" data-k="${k}">${l}</button>`; }).join('')}</div></section>
   <section class="card"><h3>Rest timer</h3><div class="chips" style="margin-top:8px">${[60, 90, 120, 180, 240].map(s => `<button class="chip${A.settings.rest === s ? ' on' : ''}" data-a="restset" data-s="${s}">${s >= 120 ? s / 60 + ' min' : s + ' s'}</button>`).join('')}</div><div class="sub" style="margin-top:6px">Starts when you tick a set.</div></section>
   <section class="card"><h3>Check your data</h3><div class="sub" style="margin:2px 0 10px">${flagged.length ? `${flagged.length} sets look like typing slips, for example 524 kg or 76 reps. They are left out of personal bests and charts until you fix them.` : 'No suspicious sets left.'}</div>
   ${flagged.map(f => `<div class="card flat" style="margin-bottom:8px"><div class="t" style="font-weight:600">${esc(f.e.name)}</div><div class="sub">${esc(fd(f.w.date))} · set ${f.i + 1} · logged as ${fmt(f.s.r0)} reps at ${fmt(f.s.w0)} kg</div>

@@ -3,11 +3,14 @@
   "appName": "OVRLD",
   "webDir": "www",
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "force",
+    "backgroundColor": "#151513"
   },
   "plugins": {
     "LocalNotifications": {
       "iconColor": "#0E0E0E"
     }
-  }
+  },
+  "backgroundColor": "#151513"
 }
